@@ -1,11 +1,11 @@
 name: keep-alive
 
-# Drzi Supabase bazu budnom (besplatni paket se uspavljuje posle 7 dana bez zahteva)
+# Drzi Supabase bazu budnom (besplatni paket se uspavljuje bez aktivnosti)
 # i pravi mali commit da GitHub ne iskljuci zakazani workflow zbog neaktivnosti.
 
 on:
   schedule:
-    - cron: "0 6 */3 * *"
+    - cron: "0 6 * * *"
   workflow_dispatch:
 
 permissions:
@@ -17,10 +17,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Ping Supabase
+      - name: Ping Supabase (baza + auth)
         run: |
-          curl -sf "https://dlkojbxmveuinmymirvl.supabase.co/rest/v1/services?select=name" \
-            -H "apikey: sb_publishable_u7fVBCl4W6V9V7ULstLxAw_m4C5iQjR" -o /dev/null
+          KEY="sb_publishable_u7fVBCl4W6V9V7ULstLxAw_m4C5iQjR"
+          URL="https://dlkojbxmveuinmymirvl.supabase.co"
+          curl -sf "$URL/rest/v1/services?select=name" -H "apikey: $KEY" -o /dev/null
+          curl -sf "$URL/rest/v1/invoices?select=id&limit=1" -H "apikey: $KEY" -o /dev/null
+          curl -sf "$URL/auth/v1/health" -H "apikey: $KEY" -o /dev/null
           echo "Supabase ping OK"
 
       - name: Zabelezi ping
